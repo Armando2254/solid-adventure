@@ -12,7 +12,6 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
     <style>
         #map { height: calc(100vh - 80px); }
-        /* Estilos personalizados para el panel de instrucciones de Leaflet para que no choque con Tailwind */
         .leaflet-routing-container {
             background-color: white;
             padding: 10px;
@@ -23,50 +22,65 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 font-sans">
+<body class="bg-gray-50 font-sans">
 
     <!-- Navegación -->
-    <nav class="bg-indigo-700 text-white p-4 shadow-lg flex justify-between items-center">
+    <nav class="bg-emerald-700 text-white p-4 shadow-lg flex justify-between items-center">
         <h1 class="text-xl font-bold flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
             </svg>
-            Tijuana Rutas Pro
+            Tijuana Rutas Verde
         </h1>
-        <div class="text-sm italic">Explorando la frontera</div>
+        <div class="text-sm italic">Movilidad sustentable en la frontera</div>
     </nav>
 
     <main class="grid grid-cols-1 md:grid-cols-4 gap-0">
         <!-- Panel de Control Lateral -->
         <div class="md:col-span-1 bg-white p-6 shadow-md z-10 overflow-y-auto" style="max-height: calc(100vh - 80px);">
-            <h2 class="text-lg font-semibold mb-4 text-gray-700">Configurar Ruta</h2>
+            <h2 class="text-lg font-semibold mb-4 text-gray-700 border-b pb-2">Configurar Ruta</h2>
             
             <div class="space-y-4">
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-md mb-4">
+                    <p class="text-xs text-emerald-800 font-medium italic">Instrucciones:</p>
+                    <p class="text-xs text-emerald-700">1. Clic en el mapa para Origen.<br>2. Clic en el mapa para Destino.</p>
+                </div>
+
                 <div>
                     <label class="block text-sm font-medium text-gray-600">Punto de Origen</label>
-                    <input id="origin" type="text" placeholder="Ej. Garita de San Ysidro" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm p-2 bg-gray-50 focus:ring-indigo-500 focus:border-indigo-500 border">
+                    <input id="origin" type="text" readonly placeholder="Esperando clic..." class="mt-1 block w-full border-emerald-100 rounded-md shadow-sm p-2 bg-gray-50 focus:ring-emerald-500 focus:border-emerald-500 border text-sm">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-600">Destino</label>
-                    <input id="destination" type="text" placeholder="Ej. Playas de Tijuana" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm p-2 bg-gray-50 focus:ring-indigo-500 focus:border-indigo-500 border">
+                    <input id="destination" type="text" readonly placeholder="Esperando clic..." class="mt-1 block w-full border-emerald-100 rounded-md shadow-sm p-2 bg-gray-50 focus:ring-emerald-500 focus:border-emerald-500 border text-sm">
                 </div>
-                <button id="btn-route" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition font-medium">
-                    Calcular Ruta
-                </button>
+                
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button id="btn-undo" class="bg-lime-600 text-white py-2 px-4 rounded-md hover:bg-lime-700 transition font-medium text-sm flex items-center justify-center gap-1 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                        </svg>
+                        Deshacer
+                    </button>
+                    <button id="btn-clear" class="bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 transition font-medium text-sm shadow-sm">
+                        Limpiar
+                    </button>
+                </div>
             </div>
 
             <hr class="my-6">
 
             <div id="route-info" class="hidden">
-                <h3 class="font-bold text-gray-700 mb-2">Resumen de Viaje</h3>
-                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
-                    <p class="text-sm text-indigo-800">Distancia: <span id="dist-val" class="font-bold">-</span></p>
-                    <p class="text-sm text-indigo-800">Tiempo est.: <span id="time-val" class="font-bold">-</span></p>
+                <h3 class="font-bold text-emerald-900 mb-2 flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                    </svg>
+                    Datos del Viaje
+                </h3>
+                <div class="bg-emerald-100 p-4 rounded-lg border border-emerald-200">
+                    <p class="text-sm text-emerald-900">Distancia: <span id="dist-val" class="font-bold">-</span></p>
+                    <p class="text-sm text-emerald-900">Tiempo est.: <span id="time-val" class="font-bold">-</span></p>
                 </div>
-            </div>
-
-            <div class="mt-6 text-xs text-gray-400">
-                <p>Haz clic derecho en el mapa para añadir puntos de paso.</p>
             </div>
         </div>
 
@@ -85,89 +99,99 @@
         // Inicializar el mapa
         const map = L.map('map').setView(tjCoords, 12);
 
-        // Añadir capa de OpenStreetMap
+        // Capa de OpenStreetMap
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-        // Variable para controlar el enrutador
+        // Estado de la aplicación
+        let markers = [];
         let routingControl = null;
 
-        /**
-         * Función para calcular ruta
-         * En este ejemplo usamos puntos fijos o geocodificación manual básica
-         */
-        function calculateRoute(startCoords, endCoords) {
+        // Función para limpiar la ruta del mapa
+        function clearRoute() {
             if (routingControl) {
                 map.removeControl(routingControl);
+                routingControl = null;
             }
+            document.getElementById('route-info').classList.add('hidden');
+        }
+
+        // Función para actualizar los inputs de texto
+        function updateInputs() {
+            const originInput = document.getElementById('origin');
+            const destInput = document.getElementById('destination');
+            
+            originInput.value = markers[0] ? `${markers[0].getLatLng().lat.toFixed(4)}, ${markers[0].getLatLng().lng.toFixed(4)}` : '';
+            destInput.value = markers[1] ? `${markers[1].getLatLng().lat.toFixed(4)}, ${markers[1].getLatLng().lng.toFixed(4)}` : '';
+        }
+
+        // Función para calcular la ruta entre dos puntos
+        function calculateRoute() {
+            if (markers.length !== 2) return;
+
+            clearRoute();
 
             routingControl = L.Routing.control({
                 waypoints: [
-                    L.latLng(startCoords),
-                    L.latLng(endCoords)
+                    markers[0].getLatLng(),
+                    markers[1].getLatLng()
                 ],
-                routeWhileDragging: true,
-                language: 'es',
                 lineOptions: {
-                    styles: [{ color: '#4f46e5', weight: 6, opacity: 0.8 }]
+                    styles: [{ color: '#10b981', weight: 6, opacity: 0.8 }] // Color Esmeralda (Tailwind emerald-500)
                 },
-                createMarker: function(i, waypoint, n) {
-                    const marker = L.marker(waypoint.latLng, {
-                        draggable: true,
-                        bounceOnAdd: true
-                    });
-                    return marker.bindPopup(i === 0 ? "Origen" : "Destino");
-                }
+                addWaypoints: false,
+                draggableWaypoints: true,
+                language: 'es',
+                createMarker: function() { return null; }
             }).on('routesfound', function(e) {
-                const routes = e.routes;
-                const summary = routes[0].summary;
-                
-                // Mostrar info en el panel
+                const summary = e.routes[0].summary;
                 document.getElementById('route-info').classList.remove('hidden');
                 document.getElementById('dist-val').innerText = (summary.totalDistance / 1000).toFixed(2) + ' km';
                 document.getElementById('time-val').innerText = Math.round(summary.totalTime / 60) + ' min';
             }).addTo(map);
         }
 
-        // Simulación de búsqueda (Para una app real, usarías una API de Geocoding como Nominatim)
-        document.getElementById('btn-route').addEventListener('click', () => {
-            const originText = document.getElementById('origin').value;
-            const destText = document.getElementById('destination').value;
-
-            if (!originText || !destText) {
-                alert("Por favor ingresa un origen y destino");
-                return;
+        // Evento de clic en el mapa
+        map.on('click', function(e) {
+            if (markers.length >= 2) {
+                return; 
             }
 
-            // Simulación: Lugares comunes de Tijuana para demostración
-            // En producción reemplazar con: fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${text}`)
-            const locations = {
-                "Garita": [32.5422, -117.0295],
-                "Playas": [32.5290, -117.1221],
-                "Centro": [32.5330, -117.0360],
-                "Aeropuerto": [32.5447, -116.9744],
-                "Otay": [32.5340, -116.9390]
-            };
+            // Crear nuevo marcador (verde esmeralda por defecto en leaflet requiere iconos personalizados, pero usaremos el estándar)
+            const marker = L.marker(e.latlng, {
+                draggable: true
+            }).addTo(map);
 
-            // Intentar encontrar coordenadas mockeadas o usar el centro por defecto
-            const start = locations[Object.keys(locations).find(k => originText.includes(k))] || [32.51, -117.01];
-            const end = locations[Object.keys(locations).find(k => destText.includes(k))] || [32.53, -117.11];
+            marker.on('drag', () => {
+                updateInputs();
+                if (markers.length === 2) calculateRoute();
+            });
 
-            calculateRoute(start, end);
+            markers.push(marker);
+            updateInputs();
+
+            if (markers.length === 2) {
+                calculateRoute();
+            }
         });
 
-        // Permitir añadir ruta con clic derecho para mayor utilidad
-        map.on('contextmenu', function(e) {
-            if (!routingControl) {
-                alert("Primero calcula una ruta para poder añadir puntos intermedios.");
-                return;
+        // Botón Deshacer
+        document.getElementById('btn-undo').addEventListener('click', () => {
+            if (markers.length > 0) {
+                const lastMarker = markers.pop();
+                map.removeLayer(lastMarker);
+                clearRoute();
+                updateInputs();
             }
-            const waypoints = routingControl.getWaypoints();
-            const lastWaypoint = waypoints[waypoints.length - 1];
-            
-            // Añadir nuevo punto al final
-            routingControl.spliceWaypoints(waypoints.length - 1, 0, e.latlng);
+        });
+
+        // Botón Limpiar Todo
+        document.getElementById('btn-clear').addEventListener('click', () => {
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+            clearRoute();
+            updateInputs();
         });
 
     </script>
